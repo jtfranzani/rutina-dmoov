@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de ejercicios DMOOV Talca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: una columna angosta pensada para el teléfono en el gimnasio.
+   Pestañas por día arriba, lista de ejercicios que se abren en el lugar,
+   cronómetro de descanso fijo abajo. */
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --ink:#131a23; --muted:#5a6676; --line:#dde3ea;
+  --accent:#1260d6; --accent-ink:#ffffff; --accent-soft:#e3edfc;
+  --hot:#cf3327; --hot-soft:#fbe9e7; --ok:#1c8552; --ok-soft:#e2f4ea;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0d1116; --surface:#161c24; --ink:#e8edf3; --muted:#93a0b1; --line:#27303b;
+    --accent:#5a9bff; --accent-ink:#06101f; --accent-soft:#172a47;
+    --hot:#ff7163; --hot-soft:#3a1b18; --ok:#4fc68d; --ok-soft:#14301f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d1116; --surface:#161c24; --ink:#e8edf3; --muted:#93a0b1; --line:#27303b;
+  --accent:#5a9bff; --accent-ink:#06101f; --accent-soft:#172a47;
+  --hot:#ff7163; --hot-soft:#3a1b18; --ok:#4fc68d; --ok-soft:#14301f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 120px}
+header.top{padding:22px 0 10px}
+h1{font-family:var(--display);font-weight:700;font-size:34px;line-height:1.05;margin:0;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{font-family:var(--display);font-weight:600;font-size:18px;text-transform:uppercase;letter-spacing:.03em;padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;line-height:1.1}
+.tab small{display:block;font-family:var(--body);font-weight:500;font-size:12px;text-transform:none;letter-spacing:0;color:var(--muted);margin-top:2px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tab[aria-selected="true"] small{color:var(--accent-ink);opacity:.85}
+.search{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+.search::placeholder{color:var(--muted)}
+button:focus-visible,.search:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.progress{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.track{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.fill{height:100%;background:var(--ok);width:0;transition:width .25s}
+.reset{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:2px 0}
+.note{margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:15px}
+h2{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em;margin:26px 0 4px}
+.blockhint{color:var(--muted);font-size:14px;margin:0 0 10px}
+.list{display:flex;flex-direction:column;gap:8px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ex.done{border-color:var(--ok)}
+.row{display:flex;align-items:stretch}
+.check{display:flex;align-items:center;justify-content:center;padding:0 4px 0 12px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--ok);cursor:pointer}
+.head{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 8px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.num{font-family:var(--display);font-weight:700;font-size:22px;color:var(--accent);min-width:30px;font-variant-numeric:tabular-nums}
+.ttl{flex:1;min-width:0}
+.name{font-weight:600;font-size:16.5px;line-height:1.25;display:block}
+.ex.done .name{color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.meta b{color:var(--ink);font-weight:600}
+.chev{font-size:20px;color:var(--muted);transition:transform .2s;line-height:1}
+.head[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.panel{padding:4px 16px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.panel[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+.chip.zone{background:none;border:1px solid var(--line);color:var(--muted)}
+h3{font-family:var(--display);font-weight:600;font-size:16px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px;color:var(--muted)}
+.panel p{margin:0;max-width:65ch}
+.panel ol,.panel ul{margin:0;padding-left:22px;max-width:65ch;display:flex;flex-direction:column;gap:5px}
+.panel ol li::marker{font-weight:600;color:var(--accent)}
+.err{background:var(--hot-soft);border-radius:8px;padding:10px 12px}
+.err h3{color:var(--hot)}
+.alt{font-size:15px;color:var(--muted)}
+.alt b{color:var(--ink);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;text-decoration:none}
+.btn.ghost{background:none;color:var(--accent)}
+.play{display:flex;align-items:center;gap:5px;padding:0 14px;border-left:1px solid var(--line);color:var(--accent);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.demo{margin:12px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.anim{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.anim line,.anim polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.anim .limb,.anim .torso{stroke:var(--ink);stroke-width:5}
+.anim .limb2{stroke:var(--muted);stroke-width:5;opacity:.6}
+.anim .head{fill:var(--ink)}
+.anim .eq{stroke:var(--muted);stroke-width:3;opacity:.7}
+.anim .eq-f{fill:var(--muted);opacity:.7}
+.anim .floor{stroke:var(--line);stroke-width:2}
+.anim .cable{stroke:var(--accent);stroke-width:1.5}
+.anim .load{fill:var(--accent)}
+.anim .ball{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.demo figcaption{padding:8px 12px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);background:var(--surface)}
+.vnote{font-size:13.5px;color:var(--muted)}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+.timer{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:2px solid var(--hot);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.timer[hidden]{display:none}
+.timer .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.clock{font-family:var(--display);font-weight:700;font-size:40px;line-height:1;font-variant-numeric:tabular-nums;color:var(--hot);min-width:96px}
+.timer.over .clock{color:var(--ok)}
+.tl{flex:1;min-width:0;font-size:14px;color:var(--muted)}
+.tl b{display:block;color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{font:inherit;font-weight:600;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+footer{margin-top:28px;font-size:13.5px;color:var(--muted);max-width:65ch}
+@media (max-width:420px){h1{font-size:28px}.tab{font-size:16px}.clock{font-size:34px;min-width:80px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Guía de ejercicios DMOOV Talca</h1>
+    <p class="sub">Rutina de 3 días, 60 minutos por sesión. Toca un ejercicio para ver la animación y la técnica paso a paso.</p>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Día de la rutina">
+      <button class="tab" role="tab" id="tab-1" data-day="1">Día 1<small>Pecho + core</small></button>
+      <button class="tab" role="tab" id="tab-2" data-day="2">Día 2<small>Espalda + core</small></button>
+      <button class="tab" role="tab" id="tab-3" data-day="3">Día 3<small>Piernas + core</small></button>
+    </div>
+    <input class="search" id="buscar" type="search" placeholder="Buscar ejercicio o músculo en toda la rutina" aria-label="Buscar ejercicio o músculo">
+    <div class="progress" id="progreso">
+      <span id="cuenta">0 de 0 hechos</span>
+      <div class="track"><div class="fill" id="relleno"></div></div>
+      <button class="reset" id="reiniciar" type="button">Reiniciar día</button>
+    </div>
+  </div>
+
+  <main id="contenido"></main>
+
+  <footer>
+    Las animaciones son esquemas del movimiento, no videos. El enlace a YouTube de cada ejercicio se abre en una pestaña aparte. Las marcas de hecho se guardan solo en este navegador. Si un ejercicio produce dolor articular, cámbialo por su alternativa y pide a un profesor de la sede que revise tu técnica.
+  </footer>
+</div>
+
+<div class="timer" id="timer" hidden aria-live="polite">
+  <div class="in">
+    <div class="clock" id="reloj">0:00</div>
+    <div class="tl"><span id="testado">Descanso</span><b id="tnombre"></b></div>
+    <button class="tbtn" id="tmas" type="button">+15 s</button>
+    <button class="tbtn" id="tcerrar" type="button">Cerrar</button>
+  </div>
+</div>
+
+<script>
+var DIAS = {
+  1:{calent:"Calentamiento, 7 min: 5 min de elíptica o bicicleta a ritmo suave y 2 series livianas de press banca (barra sola, después la mitad del peso de trabajo).",
+     coreHint:"Circuito: haz los 3 ejercicios seguidos, descansa 45 s y repite. 3 rondas."},
+  2:{calent:"Calentamiento, 7 min: 5 min de elíptica o bicicleta a ritmo suave y 2 series livianas de jalón al pecho.",
+     coreHint:"Circuito: haz los 3 ejercicios seguidos, descansa 45 s y repite. 3 rondas."},
+  3:{calent:"Calentamiento, 7 min: 5 min de bicicleta, 10 sentadillas sin peso y 2 series livianas de sentadilla (barra sola, después la mitad del peso de trabajo).",
+     coreHint:"Circuito en el pasto sintético: haz los 4 ejercicios seguidos, descansa 60 s y repite. 3 rondas."}
+};
+
+var EJ = [
+/* ---------- DÍA 1 ---------- */
+{id:"d1-1",day:1,blk:"f",n:"1",name:"Press banca con barra",dose:"4 x 6-8",rest:120,zone:"Rack y banco plano",
+ mus:["Pectoral","Deltoides anterior","Tríceps"],
+ prep:"Acuéstate con los ojos justo debajo de la barra. Agarre un poco más ancho que los hombros. Junta las escápulas y llévalas hacia abajo, pies firmes en el piso.",
+ steps:["Saca la barra del soporte con los brazos extendidos y llévala sobre los hombros.","Baja en 2 a 3 segundos hasta tocar la parte baja del pecho, con los codos a unos 45 a 60 grados del torso.","Empuja hacia arriba y un poco hacia tu cara hasta extender los brazos.","Mantén las escápulas juntas durante toda la serie."],
+ cues:["Muñecas rectas, alineadas sobre los codos.","Glúteos y espalda alta siempre apoyados en el banco.","Pon los topes de seguridad del rack o pide que te asistan en las series pesadas."],
+ errs:["Rebotar la barra en el pecho.","Abrir los codos a 90 grados, en línea con los hombros.","Levantar los glúteos del banco para empujar."],
+ alt:"Press de pecho Nautilus Impact",q:"press banca con barra técnica correcta"},
+{id:"d1-2",day:1,blk:"f",n:"2",name:"Press inclinado con mancuernas",dose:"3 x 8-10",rest:90,zone:"Banco regulable a 30°",
+ mus:["Pectoral superior","Deltoides anterior","Tríceps"],
+ prep:"Regula el banco a unos 30 grados. Siéntate con las mancuernas sobre los muslos y úsalos para impulsarlas al recostarte.",
+ steps:["Parte con las mancuernas arriba, brazos extendidos sobre la parte alta del pecho.","Baja en 2 a 3 segundos hasta que las mancuernas queden a los costados del pecho.","Sube empujando en un arco leve hacia el centro, sin chocarlas.","Al terminar, baja las mancuernas a los muslos y siéntate."],
+ cues:["Escápulas juntas y pecho alto.","Antebrazos verticales en todo el recorrido."],
+ errs:["Inclinar el banco más de 45 grados: el trabajo pasa al hombro.","Recorrido corto, sin bajar hasta estirar el pecho.","Arquear la zona lumbar despegándola del banco."],
+ alt:"Press inclinado en máquina de discos",q:"press inclinado con mancuernas técnica"},
+{id:"d1-3",day:1,blk:"f",n:"3",name:"Press de pecho en máquina",dose:"3 x 10-12",rest:75,zone:"Nautilus Impact",
+ mus:["Pectoral","Tríceps","Deltoides anterior"],
+ prep:"Ajusta el asiento para que las manillas queden a la altura de la mitad del pecho. Espalda y cabeza apoyadas en el respaldo.",
+ steps:["Toma las manillas con las muñecas rectas.","Empuja hasta casi extender los codos, sin bloquearlos.","Vuelve en 2 a 3 segundos hasta sentir el pecho estirado.","No dejes que las placas se apoyen entre repeticiones."],
+ cues:["Hombros abajo y atrás, lejos de las orejas.","Usa esta máquina para acercarte al fallo con seguridad."],
+ errs:["Asiento muy bajo: las manillas quedan a la altura de los hombros.","Despegar la espalda del respaldo para ayudarse.","Soltar el peso de golpe en la vuelta."],
+ alt:"Flexiones de brazos con lastre",q:"press de pecho en máquina técnica"},
+{id:"d1-4",day:1,blk:"f",n:"4",name:"Cruce de poleas de arriba hacia abajo",dose:"3 x 12-15",rest:60,zone:"Torres de polea",
+ mus:["Pectoral inferior y medio"],
+ prep:"Poleas en la posición más alta, una manilla en cada mano. Da un paso adelante, un pie delante del otro y el torso levemente inclinado.",
+ steps:["Parte con los brazos abiertos y los codos apenas flexionados.","Lleva las manos hacia abajo y al centro, como abrazando un barril, hasta juntarlas frente a la cadera.","Aprieta el pecho un segundo.","Vuelve lento hasta sentir el estiramiento."],
+ cues:["El ángulo del codo no cambia: el movimiento sale del hombro.","Peso moderado; aquí manda el control."],
+ errs:["Doblar y estirar los codos, convirtiéndolo en un press.","Encoger los hombros.","Balancear el torso para mover más peso."],
+ alt:"Pec fly selectorizado",q:"cruce de poleas alto a bajo pecho técnica"},
+{id:"d1-5",day:1,blk:"f",n:"5",name:"Press de hombro con mancuernas, sentado",dose:"3 x 10-12",rest:75,zone:"Banco con respaldo casi vertical",
+ mus:["Deltoides","Tríceps"],
+ prep:"Respaldo un punto antes de la vertical. Lleva las mancuernas a la altura de las orejas, con los codos un poco por delante del cuerpo.",
+ steps:["Empuja hacia arriba hasta casi extender los brazos.","Baja en 2 a 3 segundos hasta que las mancuernas queden a la altura de las orejas.","Repite sin perder el apoyo de la espalda."],
+ cues:["Abdomen firme y costillas abajo.","Antebrazos verticales vistos de frente y de lado."],
+ errs:["Arquear la zona lumbar.","Bajar solo hasta la mitad.","Codos muy abiertos hacia atrás."],
+ alt:"Press de hombro en máquina",q:"press militar con mancuernas sentado técnica"},
+{id:"d1-6",day:1,blk:"f",n:"6",name:"Extensión de tríceps en polea con cuerda",dose:"3 x 12-15",rest:60,zone:"Torre de polea, posición alta",
+ mus:["Tríceps"],
+ prep:"Polea arriba con la cuerda. De pie, un paso atrás, torso apenas inclinado y codos pegados a los costados.",
+ steps:["Parte con los antebrazos algo por encima de la horizontal.","Extiende los codos llevando la cuerda hacia abajo.","Al final separa las puntas de la cuerda y aprieta un segundo.","Vuelve lento sin que los codos se muevan."],
+ cues:["Solo se mueve el antebrazo.","Hombros abajo."],
+ errs:["Codos que se van hacia adelante en cada repetición.","Empujar con el peso del cuerpo.","Recorrido incompleto arriba."],
+ alt:"Fondos en banco",q:"extensión de tríceps en polea con cuerda técnica"},
+{id:"d1-c1",day:1,blk:"c",n:"A",name:"Rollout con fitball",dose:"10-12 reps",rest:0,zone:"Sala multiuso o zona funcional",
+ mus:["Recto abdominal","Oblicuos","Dorsal"],
+ prep:"De rodillas sobre una colchoneta, antebrazos apoyados en el balón, cuerpo en línea de rodillas a hombros.",
+ steps:["Contrae abdomen y glúteos.","Rueda el balón hacia adelante extendiendo los brazos, sin que la cadera se hunda.","Llega hasta donde mantengas la espalda neutra.","Vuelve tirando con el abdomen."],
+ cues:["Pelvis levemente metida, como escondiendo la cola.","Si es fácil, aleja las rodillas del balón."],
+ errs:["Hundir la zona lumbar.","Volver empujando con la cadera hacia atrás.","Aguantar la respiración."],
+ alt:"Plancha frontal, 40 segundos",q:"rollout con fitball abdominales técnica"},
+{id:"d1-c2",day:1,blk:"c",n:"B",name:"Pallof press en polea",dose:"10 por lado",rest:0,zone:"Torre de polea a la altura del pecho",
+ mus:["Oblicuos","Transverso abdominal"],
+ prep:"De pie y de lado a la polea, manilla tomada con las dos manos pegada al esternón. Pies al ancho de las caderas, rodillas sueltas.",
+ steps:["Extiende los brazos al frente sin dejar que el cable te gire.","Mantén 2 segundos.","Vuelve las manos al pecho.","Completa las repeticiones y cambia de lado."],
+ cues:["Caderas y hombros siempre mirando al frente.","Aléjate de la torre para aumentar la dificultad."],
+ errs:["Girar el torso hacia la polea.","Inclinarse hacia el lado contrario.","Usar tanto peso que el ejercicio se vuelve un tirón."],
+ alt:"Pallof press con banda elástica",q:"pallof press polea técnica"},
+{id:"d1-c3",day:1,blk:"c",n:"C",name:"Crunch en polea alta, de rodillas",dose:"12-15 reps",rest:45,zone:"Torre de polea con cuerda",
+ mus:["Recto abdominal"],
+ prep:"De rodillas frente a la polea alta. Cuerda tomada a los lados de la cabeza. La cadera queda fija sobre las rodillas.",
+ steps:["Enrolla la columna llevando los codos hacia las rodillas.","Bota el aire y aprieta abajo un segundo.","Sube lento hasta estirar el abdomen, sin soltar la tensión."],
+ cues:["Las manos no se mueven respecto a la cabeza.","Piensa en acercar las costillas a la pelvis."],
+ errs:["Sentarse sobre los talones: trabaja la cadera y no el abdomen.","Tirar con los brazos.","Bajar con la espalda recta."],
+ alt:"Crunch en el suelo con disco",q:"crunch en polea alta de rodillas técnica"},
+
+/* ---------- DÍA 2 ---------- */
+{id:"d2-1",day:2,blk:"f",n:"1",name:"Jalón al pecho",dose:"4 x 8-10",rest:90,zone:"Nautilus Impact",
+ mus:["Dorsal ancho","Bíceps","Romboides"],
+ prep:"Ajusta el rodillo para que los muslos queden trabados. Agarre prono, algo más ancho que los hombros.",
+ steps:["Inclina el torso unos 10 a 15 grados hacia atrás y saca pecho.","Baja primero los hombros y después tira de la barra hacia la parte alta del pecho.","Lleva los codos hacia abajo y atrás, a los bolsillos.","Sube en 2 a 3 segundos hasta estirar los brazos por completo."],
+ cues:["Piensa en tirar con los codos, no con las manos.","Pecho arriba todo el tiempo."],
+ errs:["Balancear el torso hacia atrás para mover el peso.","Llevar la barra detrás de la nuca.","No estirar arriba."],
+ alt:"Dominadas, con banda elástica de asistencia si hace falta",q:"jalón al pecho polea alta técnica"},
+{id:"d2-2",day:2,blk:"f",n:"2",name:"Remo T con apoyo de pecho",dose:"4 x 8-10",rest:90,zone:"Máquina de carga con discos",
+ mus:["Dorsal","Romboides","Trapecio medio","Bíceps"],
+ prep:"Carga los discos, pisa la plataforma y apoya el pecho en el cojín. El borde del cojín queda bajo el esternón.",
+ steps:["Toma las manillas y despega el peso con los brazos extendidos.","Tira llevando los codos hacia atrás y junta las escápulas arriba.","Mantén un segundo.","Baja en 2 a 3 segundos hasta estirar los brazos."],
+ cues:["El pecho no se despega del cojín.","Cuello largo, mirada al piso."],
+ errs:["Levantar el pecho para ayudarse con la espalda baja.","Tirones cortos sin juntar las escápulas.","Encoger los hombros hacia las orejas."],
+ alt:"Remo con barra en rack",q:"remo T con apoyo de pecho técnica"},
+{id:"d2-3",day:2,blk:"f",n:"3",name:"Remo sentado en polea baja",dose:"3 x 10-12",rest:75,zone:"Polea baja, agarre neutro",
+ mus:["Dorsal","Romboides","Trapecio medio"],
+ prep:"Sentado con los pies en la plataforma y las rodillas apenas flexionadas. Torso vertical, agarre neutro (palmas enfrentadas).",
+ steps:["Parte con los brazos extendidos y los hombros estirados hacia adelante.","Lleva los hombros atrás y tira la manilla hacia el ombligo.","Aprieta las escápulas un segundo.","Vuelve lento dejando que los hombros se estiren."],
+ cues:["Codos pegados al cuerpo.","El torso casi no se mueve."],
+ errs:["Mecerse hacia adelante y atrás.","Redondear la espalda baja al estirar.","Tirar hacia el pecho con los codos abiertos."],
+ alt:"Remo selectorizado Nautilus Impact",q:"remo sentado polea baja agarre neutro técnica"},
+{id:"d2-4",day:2,blk:"f",n:"4",name:"Pullover de pie en polea alta",dose:"3 x 12-15",rest:60,zone:"Torre de polea con barra recta o cuerda",
+ mus:["Dorsal ancho","Tríceps porción larga"],
+ prep:"De pie frente a la polea alta, un paso atrás. Cadera levemente flexionada, brazos casi extendidos tomando la barra sobre la cabeza.",
+ steps:["Con los codos apenas flexionados, baja la barra en arco hasta los muslos.","Aprieta los dorsales un segundo.","Sube lento hasta sentir el estiramiento bajo las axilas."],
+ cues:["El ángulo del codo no cambia.","Abdomen firme, costillas abajo."],
+ errs:["Doblar los codos, convirtiéndolo en extensión de tríceps.","Arquear la espalda al subir.","Usar impulso del torso."],
+ alt:"Jalón con agarre supino cerrado",q:"pullover en polea alta brazos rectos técnica"},
+{id:"d2-5",day:2,blk:"f",n:"5",name:"Face pull",dose:"3 x 15",rest:60,zone:"Torre de polea con cuerda, altura de la cara",
+ mus:["Deltoides posterior","Rotadores externos","Trapecio medio"],
+ prep:"Polea a la altura de los ojos. Toma la cuerda con los pulgares hacia ti y da un paso atrás.",
+ steps:["Tira la cuerda hacia la cara separando las manos.","Termina con los codos altos y las manos a los lados de las orejas.","Mantén un segundo.","Vuelve con control."],
+ cues:["Peso liviano: es un ejercicio de salud del hombro.","Los codos quedan a la altura de los hombros o un poco más arriba."],
+ errs:["Tirar hacia el pecho con los codos bajos.","Inclinar el torso hacia atrás.","Cargar demasiado y perder la rotación final."],
+ alt:"Pájaros con mancuernas, pecho apoyado en banco inclinado",q:"face pull polea técnica"},
+{id:"d2-6",day:2,blk:"f",n:"6",name:"Curl de bíceps con mancuernas, alterno",dose:"3 x 10-12 por brazo",rest:60,zone:"Zona de peso libre",
+ mus:["Bíceps","Braquial"],
+ prep:"De pie, una mancuerna en cada mano, palmas hacia el cuerpo y codos pegados a los costados.",
+ steps:["Sube una mancuerna girando la palma hacia arriba.","Aprieta arriba sin adelantar el codo.","Baja en 2 a 3 segundos hasta extender el brazo.","Repite con el otro brazo."],
+ cues:["El codo es la bisagra: no viaja.","Si necesitas balancearte, baja el peso."],
+ errs:["Impulso con la espalda.","Codos que avanzan al subir.","Bajar a medias."],
+ alt:"Curl en polea baja con barra",q:"curl de bíceps alterno con mancuernas técnica"},
+{id:"d2-c1",day:2,blk:"c",n:"A",name:"Hiperextensión lumbar",dose:"12-15 reps",rest:0,zone:"Banco romano, zona de musculación",
+ mus:["Erectores espinales","Glúteos","Isquiotibiales"],
+ prep:"Ajusta el cojín justo bajo el pliegue de la cadera, para poder doblarte libremente. Talones trabados, brazos cruzados en el pecho.",
+ steps:["Baja doblándote desde la cadera con la espalda recta.","Sube apretando glúteos hasta que el cuerpo quede en línea recta.","Detente ahí un segundo."],
+ cues:["Arriba es una línea recta, no un arco.","Para progresar, abraza un disco contra el pecho."],
+ errs:["Hiperextender la zona lumbar arriba.","Cojín muy alto, que bloquea la cadera.","Subir con impulso."],
+ alt:"Buenos días con barra liviana",q:"hiperextensión lumbar banco romano técnica"},
+{id:"d2-c2",day:2,blk:"c",n:"B",name:"Leñador en polea, de arriba hacia abajo",dose:"10 por lado",rest:0,zone:"Torre de polea, posición alta",
+ mus:["Oblicuos","Recto abdominal"],
+ prep:"De lado a la polea alta, pies más anchos que las caderas. Toma la manilla con las dos manos, brazos casi extendidos.",
+ steps:["Tira en diagonal desde el hombro cercano a la polea hasta la rodilla contraria.","Gira el torso y pivotea el pie de atrás.","Vuelve con control por el mismo camino.","Completa las repeticiones y cambia de lado."],
+ cues:["Los brazos solo transmiten: gira el tronco.","Espalda larga, sin encorvarse."],
+ errs:["Mover solo los brazos.","Redondear la espalda al llegar abajo.","Dejar que el peso te devuelva de golpe."],
+ alt:"Giros con balón medicinal",q:"leñador en polea alta woodchopper técnica"},
+{id:"d2-c3",day:2,blk:"c",n:"C",name:"Plancha lateral",dose:"30-40 s por lado",rest:45,zone:"Sala multiuso o zona funcional",
+ mus:["Oblicuos","Cuadrado lumbar","Glúteo medio"],
+ prep:"De costado, codo justo bajo el hombro, piernas extendidas y pies apilados.",
+ steps:["Levanta la cadera hasta que el cuerpo quede en línea recta de cabeza a talones.","Mantén respirando normal.","Baja con control y cambia de lado."],
+ cues:["Cadera adelante, glúteos apretados.","Versión más fácil: apoya la rodilla de abajo."],
+ errs:["Cadera caída hacia el piso.","Cadera quebrada hacia atrás.","Hombro hundido sobre el codo."],
+ alt:"Paseo del granjero con una sola mancuerna",q:"plancha lateral técnica correcta"},
+
+/* ---------- DÍA 3 ---------- */
+{id:"d3-1",day:3,blk:"f",n:"1",name:"Sentadilla con barra",dose:"4 x 6-8",rest:120,zone:"Rack",
+ mus:["Cuádriceps","Glúteos","Aductores","Core"],
+ prep:"Barra a la altura de la parte alta del pecho, topes de seguridad un poco bajo tu punto más bajo. Barra sobre los trapecios, pies al ancho de los hombros y puntas levemente abiertas.",
+ steps:["Saca la barra y da dos pasos atrás.","Toma aire, aprieta el abdomen y baja flexionando cadera y rodillas a la vez.","Baja hasta que los muslos queden paralelos al piso o un poco más abajo.","Sube empujando el piso, con el pecho y la cadera subiendo al mismo ritmo."],
+ cues:["Rodillas en la dirección de las puntas de los pies.","Peso repartido en todo el pie, talones siempre apoyados."],
+ errs:["Rodillas que se van hacia adentro.","Levantar los talones.","Subir primero la cadera y quedar doblado hacia adelante."],
+ alt:"Prensa de piernas",q:"sentadilla con barra técnica correcta"},
+{id:"d3-2",day:3,blk:"f",n:"2",name:"Peso muerto rumano con barra",dose:"3 x 8-10",rest:90,zone:"Rack o zona de peso libre",
+ mus:["Isquiotibiales","Glúteos","Erectores espinales"],
+ prep:"De pie con la barra tomada al ancho de los hombros, pies al ancho de las caderas, rodillas apenas flexionadas.",
+ steps:["Lleva la cadera hacia atrás y deja que la barra baje pegada a los muslos.","Baja hasta sentir el estiramiento en la parte posterior del muslo, normalmente bajo la rodilla.","Sube llevando la cadera adelante y apretando glúteos."],
+ cues:["Espalda neutra de principio a fin.","Las rodillas casi no cambian de ángulo."],
+ errs:["Redondear la espalda.","Convertirlo en sentadilla doblando mucho las rodillas.","Dejar que la barra se aleje de las piernas."],
+ alt:"Peso muerto rumano con mancuernas",q:"peso muerto rumano con barra técnica"},
+{id:"d3-3",day:3,blk:"f",n:"3",name:"Zancada búlgara con mancuernas",dose:"3 x 8-10 por pierna",rest:75,zone:"Banco plano y mancuernas",
+ mus:["Cuádriceps","Glúteos"],
+ prep:"De espaldas a un banco, apoya el empeine de un pie sobre él. El pie delantero queda a un paso largo, una mancuerna en cada mano.",
+ steps:["Baja en vertical flexionando la rodilla delantera.","Llega hasta que el muslo delantero quede paralelo al piso.","Sube empujando con el talón y el medio pie de adelante.","Completa las repeticiones y cambia de pierna."],
+ cues:["Torso levemente inclinado para cargar más el glúteo.","La pierna de atrás solo equilibra."],
+ errs:["Pie delantero muy cerca del banco: se levanta el talón.","Rodilla que colapsa hacia adentro.","Empujarse con la pierna de atrás."],
+ alt:"Prensa de piernas, o hip thrust en máquina si está disponible",q:"zancada búlgara con mancuernas técnica"},
+{id:"d3-4a",day:3,blk:"f",n:"4a",name:"Extensión de cuádriceps",dose:"3 x 12-15",rest:0,zone:"Nautilus Impact",
+ mus:["Cuádriceps"],
+ prep:"Ajusta el respaldo para que la rodilla quede alineada con el eje de giro de la máquina. Rodillo sobre el empeine, justo arriba del tobillo.",
+ steps:["Extiende las rodillas hasta arriba.","Aprieta un segundo.","Baja en 2 a 3 segundos.","Pasa directo al curl femoral (4b) sin descansar."],
+ cues:["Sujeta las manillas para mantener la cadera pegada al asiento.","Puntas de los pies hacia arriba."],
+ errs:["Patear el peso con impulso.","Levantar la cadera del asiento.","Recorrido a medias."],
+ alt:"Sentadilla goblet con talones elevados",q:"extensión de cuádriceps en máquina técnica"},
+{id:"d3-4b",day:3,blk:"f",n:"4b",name:"Curl femoral",dose:"3 x 10-12",rest:75,zone:"Nautilus Impact",
+ mus:["Isquiotibiales"],
+ prep:"Alinea la rodilla con el eje de giro de la máquina. Rodillo sobre el tendón de Aquiles, bajo la pantorrilla. Si es sentado, baja el cojín de muslos hasta trabarlos.",
+ steps:["Flexiona las rodillas todo lo que permita la máquina.","Aprieta un segundo.","Vuelve en 2 a 3 segundos hasta casi extender."],
+ cues:["Cadera quieta y pegada al asiento o al cojín.","Puntas de los pies hacia ti."],
+ errs:["Levantar la cadera.","Soltar el peso en la vuelta.","Usar impulso para arrancar."],
+ alt:"Curl femoral con fitball",q:"curl femoral en máquina técnica"},
+{id:"d3-5",day:3,blk:"f",n:"+",name:"Patada de glúteo en máquina (opcional)",dose:"2 x 12 por pierna",rest:45,zone:"Máquina de glúteo de pie",
+ mus:["Glúteo mayor"],
+ prep:"Apoya el torso o los antebrazos en el cojín y toma las manillas. Un pie en la plataforma móvil, la pierna de apoyo con la rodilla suelta.",
+ steps:["Empuja la plataforma hacia atrás extendiendo la cadera.","Aprieta el glúteo un segundo al final.","Vuelve lento sin dejar que las placas se apoyen.","Completa las repeticiones y cambia de pierna."],
+ cues:["El movimiento sale de la cadera, no de la zona lumbar.","Abdomen firme."],
+ errs:["Arquear la espalda baja para ganar recorrido.","Girar la cadera hacia afuera.","Empujar con impulso."],
+ alt:"Patada de glúteo en polea baja con tobillera",q:"patada de glúteo en máquina técnica"},
+{id:"d3-c1",day:3,blk:"c",n:"A",name:"Empuje de trineo",dose:"15 m ida y 15 m vuelta",rest:0,zone:"Pista de pasto sintético",
+ mus:["Cuádriceps","Glúteos","Core"],
+ prep:"Carga moderada. Toma los postes con los brazos extendidos o semiflexionados, cuerpo inclinado unos 45 grados.",
+ steps:["Empuja con pasos cortos y potentes.","Mantén la línea recta de cabeza a talón de atrás.","Al final de la pista, gira el trineo y vuelve."],
+ cues:["Abdomen firme: la fuerza de las piernas pasa por el tronco.","Mirada un par de metros adelante."],
+ errs:["Cadera alta y brazos doblados, empujando con la espalda.","Pasos largos que frenan el trineo.","Espalda redondeada."],
+ alt:"Subidas al cajón con mancuernas",q:"empuje de trineo sled push técnica"},
+{id:"d3-c2",day:3,blk:"c",n:"B",name:"Paseo del granjero",dose:"30 m",rest:0,zone:"Pista de pasto sintético, mancuernas pesadas",
+ mus:["Core","Antebrazos","Trapecio"],
+ prep:"Una mancuerna pesada a cada lado. Levántalas como un peso muerto, con la espalda recta.",
+ steps:["Párate alto, hombros atrás y abajo.","Camina con pasos cortos y parejos.","Al terminar, deja las mancuernas flexionando cadera y rodillas."],
+ cues:["Las mancuernas no golpean las piernas.","Elige un peso que te cueste sostener los últimos metros."],
+ errs:["Inclinarse hacia un lado.","Encoger los hombros.","Mirar al piso y encorvarse."],
+ alt:"Sostener mancuernas pesadas de pie, 40 segundos",q:"paseo del granjero farmer walk técnica"},
+{id:"d3-c3",day:3,blk:"c",n:"C",name:"Slam con balón medicinal",dose:"10-12 reps",rest:0,zone:"Zona funcional",
+ mus:["Recto abdominal","Dorsal","Hombros"],
+ prep:"De pie, pies al ancho de los hombros. Usa un balón que no rebote (slam ball).",
+ steps:["Lleva el balón sobre la cabeza estirando todo el cuerpo.","Lánzalo con fuerza contra el piso, justo delante de los pies, flexionando cadera y rodillas.","Recógelo con la espalda recta y repite."],
+ cues:["Bota el aire con fuerza en cada lanzamiento.","Cada repetición a máxima intención."],
+ errs:["Recoger el balón con la espalda redonda.","Lanzar solo con los brazos.","Usar un balón que rebota hacia la cara."],
+ alt:"Cuerda de batalla, 20 segundos",q:"slam ball balón medicinal técnica"},
+{id:"d3-c4",day:3,blk:"c",n:"D",name:"Dead bug",dose:"8 por lado, lento",rest:60,zone:"Zona funcional o sala multiuso",
+ mus:["Transverso abdominal","Recto abdominal"],
+ prep:"Boca arriba, brazos extendidos hacia el techo, caderas y rodillas a 90 grados. Zona lumbar pegada al piso.",
+ steps:["Extiende un brazo hacia atrás y la pierna contraria hacia adelante, sin tocar el piso.","Bota el aire mientras extiendes.","Vuelve al centro y cambia de lado."],
+ cues:["La espalda baja no se despega nunca.","Mientras más lento, más difícil."],
+ errs:["Arquear la zona lumbar al extender la pierna.","Moverse rápido.","Aguantar la respiración."],
+ alt:"Plancha frontal, 40 segundos",q:"dead bug ejercicio abdominal técnica"}
+];
+
+/* Animaciones: figura de palitos con dos poses clave (A inicio, B final) por ejercicio.
+   Pose: [hombro x,y, codo x,y, mano x,y, cadera x,y, rodilla x,y, pie x,y]. Lienzo 200 x 150, piso en y=141.
+   Extras por pose: hd (cabeza), el2/ha2 (segundo brazo), kn2/ft2 (segunda pierna).
+   Props: rect, line, cable, disc, db, ball. Un punto es 'ha'|'ft'|..., [x,y] fijo o [x0,y0,x1,y1] interpolado. */
+var ANIM = {
+"d1-1":{cap:"Vista lateral. La barra baja al pecho y sube sobre los hombros.",
+  A:[60,94,61,73,62,52,115,96,142,104,140,140],B:[60,94,70,108,70,86,115,96,142,104,140,140],xa:{hd:[45,91]},xb:{hd:[45,91]},
+  props:[["rect",38,100,92,5],["line",[48,105],[48,141]],["line",[122,105],[122,141]],["disc","ha",7]]},
+"d1-2":{cap:"Vista lateral, banco a 30 grados. Las mancuernas bajan a los costados del pecho.",
+  A:[66,86,66,64,66,44,108,106,136,106,138,140],B:[66,86,74,102,74,80,108,106,136,106,138,140],xa:{hd:[53,76]},xb:{hd:[53,76]},
+  props:[["line",[112,112],[54,82]],["line",[96,112],[124,112]],["line",[70,92],[70,141]],["line",[116,112],[116,141]],["db","ha"]]},
+"d1-3":{cap:"Vista lateral. Empuja las manillas hasta casi extender los codos.",
+  A:[68,64,60,84,84,76,72,102,100,102,102,140],B:[68,64,90,72,112,70,72,102,100,102,102,140],xa:{hd:[68,48]},xb:{hd:[68,48]},
+  props:[["line",[60,48],[60,104]],["rect",58,104,34,5],["line",[74,109],[74,141]],["line",[124,24],"ha"],["rect",28,60,14,81]]},
+"d1-4":{cap:"Vista lateral. Las manos bajan en arco desde atrás hasta juntarse frente a la cadera.",
+  A:[100,52,82,50,64,42,92,88,100,113,98,140],B:[100,52,106,72,112,92,92,88,100,113,98,140],xa:{kn2:[82,114],ft2:[70,140]},xb:{kn2:[82,114],ft2:[70,140]},
+  props:[["line",[14,6],[14,141]],["cable",[14,10],"ha"]]},
+"d1-5":{cap:"Vista lateral. Las mancuernas suben desde la altura de las orejas.",
+  A:[78,66,90,84,90,62,80,104,108,104,110,140],B:[78,66,81,44,81,24,80,104,108,104,110,140],xa:{hd:[78,50]},xb:{hd:[78,50]},
+  props:[["line",[70,52],[72,106]],["rect",68,106,34,5],["line",[84,111],[84,141]],["db","ha"]]},
+"d1-6":{cap:"Vista lateral. El codo queda fijo; solo se mueve el antebrazo.",
+  A:[100,50,104,72,122,62,98,88,99,114,98,140],B:[100,50,104,72,109,93,98,88,99,114,98,140],
+  props:[["line",[156,6],[156,141]],["cable",[156,10],"ha"]]},
+"d1-c1":{cap:"Vista lateral. El balón rueda hacia adelante sin que la cadera se hunda.",
+  A:[90,88,82,100,68,98,120,104,130,137,160,138],B:[76,101,60,98,42,98,112,112,130,137,160,138],
+  props:[["ball",[78,119,56,119],21]]},
+"d1-c2":{cap:"Vista lateral. El cable tira desde tu costado; tú extiendes los brazos al frente sin girar.",
+  A:[90,52,94,72,102,58,90,88,92,114,90,140],B:[90,52,110,55,130,55,90,88,92,114,90,140],
+  props:[["disc","ha",3]]},
+"d1-c3":{cap:"Vista lateral. La columna se enrolla; la cadera no baja a los talones.",
+  A:[116,74,128,78,124,62,104,108,110,137,78,138],B:[124,90,130,108,134,92,104,108,110,137,78,138],xa:{hd:[121,59]},xb:{hd:[136,82]},
+  props:[["line",[168,4],[168,141]],["cable",[168,8],"ha"]]},
+
+"d2-1":{cap:"Vista lateral. La barra baja a la parte alta del pecho; los codos van a los bolsillos.",
+  A:[88,68,91,46,95,26,90,104,118,104,120,140],B:[87,68,84,88,99,64,90,104,118,104,120,140],xa:{hd:[86,52]},xb:{hd:[84,52]},
+  props:[["rect",76,107,30,5],["line",[90,112],[90,141]],["line",[104,96],[124,96]],["cable",[97,4],"ha"],["disc","ha",3]]},
+"d2-2":{cap:"Vista lateral. El pecho no se despega del cojín; los codos van hacia atrás.",
+  A:[112,70,114,92,116,112,86,96,66,116,48,136],B:[112,70,98,78,112,92,86,96,66,116,48,136],xa:{hd:[123,59]},xb:{hd:[123,59]},
+  props:[["line",[90,106],[120,78]],["line",[104,92],[104,141]],["line",[40,138],[58,138]],["line",[150,138],"ha"],["disc","ha",8]]},
+"d2-3":{cap:"Vista lateral. La manilla va al ombligo; el torso casi no se mueve.",
+  A:[82,76,104,82,124,86,80,112,110,100,132,116],B:[78,74,70,94,92,92,80,112,110,100,132,116],
+  props:[["rect",62,115,36,5],["line",[80,120],[80,141]],["line",[136,100],[136,128]],["line",[178,60],[178,141]],["cable",[178,90],"ha"]]},
+"d2-4":{cap:"Vista lateral. Brazos casi rectos: la barra baja en arco hasta los muslos.",
+  A:[100,56,116,42,132,30,90,90,94,115,92,140],B:[100,56,106,76,103,97,90,90,94,115,92,140],
+  props:[["line",[170,4],[170,141]],["cable",[170,8],"ha"]]},
+"d2-5":{cap:"Vista lateral. La cuerda va a la cara y las manos terminan junto a las orejas.",
+  A:[90,52,112,50,132,48,90,88,92,114,90,140],B:[90,52,82,46,96,36,90,88,92,114,90,140],
+  props:[["line",[172,6],[172,141]],["cable",[172,44],"ha"]]},
+"d2-6":{cap:"Vista lateral. El codo no avanza; la palma gira hacia arriba al subir.",
+  A:[100,50,100,72,102,92,98,88,99,114,98,140],B:[100,50,100,72,110,54,98,88,99,114,98,140],xa:{el2:[97,72],ha2:[96,92]},xb:{el2:[97,72],ha2:[96,92]},
+  props:[["db","ha"],["db","ha2"]]},
+"d2-c1":{cap:"Vista lateral. Sube hasta formar una línea recta, sin arquear de más.",
+  A:[124,120,116,104,124,108,99,91,79,111,60,130],B:[126,64,114,78,122,70,99,91,79,111,60,130],
+  props:[["line",[90,106],[106,94]],["line",[98,101],[98,141]],["line",[54,134],[66,126]],["line",[60,131],[60,141]]]},
+"d2-c2":{cap:"Vista frontal. Las manos cruzan en diagonal desde el hombro hasta la rodilla contraria.",
+  A:[100,52,84,44,72,36,100,88,112,114,118,140],B:[100,52,114,76,124,98,100,88,112,114,118,140],xa:{el2:[88,40],ha2:[72,36],kn2:[88,114],ft2:[82,140]},xb:{el2:[106,80],ha2:[124,98],kn2:[88,114],ft2:[82,140]},
+  props:[["line",[18,4],[18,141]],["cable",[18,8],"ha"]]},
+"d2-c3":{cap:"Vista frontal. La cadera sube hasta que el cuerpo queda en línea recta y se mantiene.",
+  A:[60,112,60,138,82,138,104,133,128,136,152,139],B:[60,112,60,138,82,138,102,122,127,131,152,139],xa:{hd:[49,101]},xb:{hd:[49,101]},props:[]},
+
+"d3-1":{cap:"Vista lateral. Cadera y rodillas bajan a la vez; el pecho sube al mismo ritmo que la cadera.",
+  A:[100,48,98,64,97,48,98,86,100,113,100,140],B:[104,78,102,94,101,78,84,110,112,110,102,140],
+  props:[["disc","ha",7]]},
+"d3-2":{cap:"Vista lateral. La cadera va hacia atrás y la barra baja pegada a las piernas.",
+  A:[100,48,101,70,102,90,98,86,99,113,100,140],B:[120,72,114,95,106,116,86,88,96,113,100,140],
+  props:[["disc","ha",7]]},
+"d3-3":{cap:"Vista lateral. El pie de atrás descansa en el banco; baja en vertical sobre la pierna delantera.",
+  A:[92,48,93,70,94,90,88,86,106,112,110,140],B:[92,68,93,90,94,110,86,106,112,112,110,140],xa:{kn2:[70,112],ft2:[50,110]},xb:{kn2:[72,130],ft2:[50,110]},
+  props:[["rect",28,112,34,5],["line",[36,117],[36,141]],["line",[56,117],[56,141]],["db","ha"]]},
+"d3-4a":{cap:"Vista lateral. Extiende las rodillas hasta arriba y baja lento.",
+  A:[72,64,78,86,88,102,80,102,108,102,110,132],B:[72,64,78,86,88,102,80,102,108,102,138,100],xa:{hd:[70,48]},xb:{hd:[70,48]},
+  props:[["line",[64,52],[72,104]],["rect",66,105,44,5],["line",[86,110],[86,141]],["disc","ft",4]]},
+"d3-4b":{cap:"Vista lateral. Flexiona las rodillas llevando los talones bajo el asiento.",
+  A:[72,64,78,86,88,102,80,102,108,102,138,102],B:[72,64,78,86,88,102,80,102,108,102,104,130],xa:{hd:[70,48]},xb:{hd:[70,48]},
+  props:[["line",[64,52],[72,104]],["rect",66,105,44,5],["line",[86,110],[86,141]],["line",[92,94],[110,94]],["disc","ft",4]]},
+"d3-5":{cap:"Vista lateral. La pierna empuja hacia atrás desde la cadera, sin arquear la espalda.",
+  A:[112,66,126,80,138,70,84,84,96,106,84,128],B:[112,66,126,80,138,70,84,84,64,100,40,112],xa:{kn2:[88,112],ft2:[86,140]},xb:{kn2:[88,112],ft2:[86,140]},
+  props:[["line",[102,82],[124,72]],["line",[114,77],[114,141]],["line",[140,60],[140,141]],["disc","ft",4]]},
+"d3-c1":{cap:"Vista lateral. Cuerpo inclinado en línea recta, pasos cortos y potentes.",
+  A:[112,82,126,86,140,84,80,102,92,121,84,140],B:[112,82,126,86,140,84,80,102,66,119,48,139],xa:{kn2:[66,119],ft2:[48,139]},xb:{kn2:[92,121],ft2:[84,140]},
+  props:[["line",[142,70],[142,136]],["line",[130,138],[178,138]],["disc",[162,128],8]]},
+"d3-c2":{cap:"Vista lateral. Camina erguido con pasos cortos; las mancuernas no se balancean.",
+  A:[100,50,100,72,100,94,100,88,106,113,112,140],B:[100,50,100,72,100,94,100,88,95,114,86,140],xa:{kn2:[95,114],ft2:[86,140]},xb:{kn2:[106,113],ft2:[112,140]},
+  props:[["db","ha"]]},
+"d3-c3":{cap:"Vista lateral. El balón va de arriba de la cabeza al piso, con todo el cuerpo.",
+  A:[100,52,104,34,104,18,100,90,100,115,100,140],B:[112,76,118,96,116,114,88,102,106,114,100,140],
+  props:[["ball",[104,12,124,134],6]]},
+"d3-c4":{cap:"Vista lateral. Brazo y pierna contraria se extienden; la espalda baja no se despega del piso.",
+  A:[72,132,72,112,72,92,110,132,110,104,138,104],B:[72,132,52,126,32,124,110,132,138,126,166,128],xa:{hd:[58,131],el2:[72,112],ha2:[72,92],kn2:[110,104],ft2:[138,104]},xb:{hd:[58,131],el2:[72,112],ha2:[72,92],kn2:[110,104],ft2:[138,104]},props:[]}
+};
+
+function animFrame(id, t){
+  var a = ANIM[id]; if (!a) return "";
+  function L(u, v){ return u + (v - u) * t; }
+  var names = ["sh","el","ha","hip","kn","ft"], J = {}, i;
+  for (i = 0; i < 6; i++) J[names[i]] = [L(a.A[2*i], a.B[2*i]), L(a.A[2*i+1], a.B[2*i+1])];
+  var xa = a.xa || {}, xb = a.xb || {};
+  ["hd","el2","ha2","kn2","ft2"].forEach(function(k){ if (xa[k]) J[k] = [L(xa[k][0], xb[k][0]), L(xa[k][1], xb[k][1])]; });
+  if (!J.hd) { var dx = J.sh[0]-J.hip[0], dy = J.sh[1]-J.hip[1], d = Math.sqrt(dx*dx+dy*dy) || 1; J.hd = [J.sh[0]+dx/d*15, J.sh[1]+dy/d*15]; }
+  function P(p){ if (typeof p === "string") return J[p]; return p.length === 4 ? [L(p[0],p[2]), L(p[1],p[3])] : p; }
+  function f(n){ return Math.round(n*10)/10; }
+  function ln(p, q, cls){ return '<line class="' + cls + '" x1="' + f(p[0]) + '" y1="' + f(p[1]) + '" x2="' + f(q[0]) + '" y2="' + f(q[1]) + '"/>'; }
+  function pl(pts, cls){ return '<polyline class="' + cls + '" points="' + pts.map(function(p){ return f(p[0]) + "," + f(p[1]); }).join(" ") + '"/>'; }
+  var eq = "", load = "";
+  (a.props || []).forEach(function(p){
+    var k = p[0], c;
+    if (k === "rect") eq += '<rect class="eq-f" x="' + p[1] + '" y="' + p[2] + '" width="' + p[3] + '" height="' + p[4] + '" rx="2"/>';
+    else if (k === "line") eq += ln(P(p[1]), P(p[2]), "eq");
+    else if (k === "cable") load += ln(P(p[1]), P(p[2]), "cable");
+    else if (k === "disc") { c = P(p[1]); if (c) load += '<circle class="load" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="' + p[2] + '"/>'; }
+    else if (k === "ball") { c = P(p[1]); load += '<circle class="ball" cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="' + p[2] + '"/>'; }
+    else if (k === "db") { c = P(p[1]); if (c) load += '<rect class="load" x="' + f(c[0]-7) + '" y="' + f(c[1]-3.5) + '" width="14" height="7" rx="2"/>'; }
+  });
+  var back = "";
+  if (J.kn2) back += pl([J.hip, J.kn2, J.ft2], "limb2");
+  if (J.el2) back += pl([J.sh, J.el2, J.ha2], "limb2");
+  var body = pl([J.hip, J.kn, J.ft], "limb") + ln(J.hip, J.sh, "torso") +
+    '<circle class="head" cx="' + f(J.hd[0]) + '" cy="' + f(J.hd[1]) + '" r="8"/>' + pl([J.sh, J.el, J.ha], "limb");
+  return '<line class="floor" x1="4" y1="143" x2="196" y2="143"/>' + eq + back + body + load;
+}
+
+var VID = {
+ "d1-1":["xxVztNVtoSE",""],"d1-2":["oTD5g77GgSA",""],"d1-3":["ql-M7T4PSkw","Máquina Nautilus Impact, en inglés"],
+ "d1-4":["NMqGDtskB-E",""],"d1-5":["bTqxQNOxhXE",""],"d1-6":["Fv7v6IAHc0I",""],
+ "d1-c1":["T1qsMbuyS60","Es el primer ejercicio del video"],"d1-c2":["W8Yf1uyUnoM",""],"d1-c3":["ui3iEsYbXtI",""],
+ "d2-1":["N2Lyxmjzw9s","Máquina Nautilus, en inglés"],"d2-2":["fCuCydzSd7w","En inglés"],"d2-3":["vu7a-86f4N4",""],
+ "d2-4":["giCP7zL5nOA",""],"d2-5":["BwFDZGcM0Hc",""],"d2-6":["thFTd-ZAAk0",""],
+ "d2-c1":["M2iwzaxu4mw",""],"d2-c2":["OjuhiNxldLU",""],"d2-c3":["NSKMSEb3za8",""],
+ "d3-1":["9D7zI27gFHM",""],"d3-2":["fVHIPsrzyHY",""],"d3-3":["R6D9F_fexZU",""],
+ "d3-4a":["4zOky6-n78I","En inglés"],"d3-4b":["SGvvZpZiJqk","Máquina Nautilus Impact, en alemán"],"d3-5":["Ly_sJebtqrw",""],
+ "d3-c1":["_prbhPS0WKg",""],"d3-c2":["69hTPgHwA08",""],"d3-c3":["RzRJ1_zit-c",""],"d3-c4":["HN3wyEcYC2g",""]
+};
+function urlVideo(e){ return "https://www.youtube.com/watch?v=" + VID[e.id][0]; }
+
+var KEY = "dmoov-talca-hechos";
+var hechos = {};
+try { hechos = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { hechos = {}; }
+function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(hechos)); } catch (e) {} }
+
+var dia = 1, abierto = null, filtro = "";
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+function descanso(s){ return s >= 60 ? (s % 60 ? Math.floor(s/60) + " min " + (s%60) + " s" : (s/60) + " min") : s + " s"; }
+function li(a){ return a.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join(""); }
+
+function tarjeta(e, conDia){
+  var open = abierto === e.id, done = !!hechos[e.id];
+  var meta = "<b>" + esc(e.dose) + "</b>" + (e.rest ? "<span>Descanso " + descanso(e.rest) + "</span>" : "<span>Sin descanso, pasa al siguiente</span>") + (conDia ? "<span>Día " + e.day + "</span>" : "");
+  var h = '<article class="ex' + (done ? " done" : "") + '" id="ex-' + e.id + '"><div class="row">' +
+    '<label class="check" title="Marcar como hecho"><input type="checkbox" id="chk-' + e.id + '" data-chk="' + e.id + '"' + (done ? " checked" : "") + ' aria-label="Marcar ' + esc(e.name) + ' como hecho"></label>' +
+    '<button class="head" type="button" data-open="' + e.id + '" aria-expanded="' + open + '" aria-controls="pan-' + e.id + '">' +
+    '<span class="num">' + esc(e.n) + '</span><span class="ttl"><span class="name">' + esc(e.name) + '</span><span class="meta">' + meta + '</span></span><span class="chev" aria-hidden="true">›</span></button></div>';
+  h += '<div class="panel" id="pan-' + e.id + '"' + (open ? "" : " hidden") + '>' +
+    '<figure class="demo"><svg class="anim" id="anim-' + e.id + '" viewBox="0 0 200 150" role="img" aria-label="Animación de ' + esc(e.name) + '">' + animFrame(e.id, 0) + '</svg><figcaption>' + esc(ANIM[e.id].cap) + '</figcaption></figure>' +
+    '<div class="chips">' + e.mus.map(function(m){ return '<span class="chip">' + esc(m) + '</span>'; }).join("") + '<span class="chip zone">' + esc(e.zone) + '</span></div>' +
+    '<div><h3>Preparación</h3><p>' + esc(e.prep) + '</p></div>' +
+    '<div><h3>Paso a paso</h3><ol>' + li(e.steps) + '</ol></div>' +
+    '<div><h3>Claves</h3><ul>' + li(e.cues) + '</ul></div>' +
+    '<div class="err"><h3>Errores comunes</h3><ul>' + li(e.errs) + '</ul></div>' +
+    '<p class="alt">Si la máquina está ocupada: <b>' + esc(e.alt) + '</b></p>' +
+    '<div class="actions">' + (e.rest ? '<button class="btn" type="button" data-timer="' + e.id + '">Iniciar descanso de ' + descanso(e.rest) + '</button>' : '') +
+    '<a class="btn ghost" href="' + urlVideo(e) + '" target="_blank" rel="noopener">Video real en YouTube</a></div>' +
+    (VID[e.id][1] ? '<p class="vnote">Video: ' + esc(VID[e.id][1]) + '.</p>' : '') + '</div></article>';
+  return h;
+}
+
+function pintar(){
+  var c = $("contenido"), h = "";
+  ["1","2","3"].forEach(function(d){ $("tab-" + d).setAttribute("aria-selected", String(!filtro && dia === +d)); });
+  if (filtro) {
+    var f = norm(filtro);
+    var r = EJ.filter(function(e){ return norm(e.name + " " + e.mus.join(" ") + " " + e.zone + " " + e.alt).indexOf(f) >= 0; });
+    $("progreso").style.display = "none";
+    h = "<h2>Resultados</h2>" + (r.length ? '<div class="list">' + r.map(function(e){ return tarjeta(e, true); }).join("") + "</div>" : '<p class="empty">Ningún ejercicio coincide con la búsqueda. Prueba con el músculo, por ejemplo glúteo o dorsal.</p>');
+  } else {
+    $("progreso").style.display = "";
+    var del = EJ.filter(function(e){ return e.day === dia; });
+    var fu = del.filter(function(e){ return e.blk === "f"; }), co = del.filter(function(e){ return e.blk === "c"; });
+    h = '<p class="note">' + esc(DIAS[dia].calent) + "</p>" +
+        "<h2>Fuerza</h2>" + '<p class="blockhint">Termina cada serie con 1 a 2 repeticiones en reserva. Baja el peso en 2 a 3 segundos.</p>' +
+        '<div class="list">' + fu.map(function(e){ return tarjeta(e); }).join("") + "</div>" +
+        "<h2>Core</h2>" + '<p class="blockhint">' + esc(DIAS[dia].coreHint) + "</p>" +
+        '<div class="list">' + co.map(function(e){ return tarjeta(e); }).join("") + "</div>";
+    var n = del.filter(function(e){ return hechos[e.id]; }).length;
+    $("cuenta").textContent = n + " de " + del.length + " hechos";
+    $("relleno").style.width = (del.length ? 100 * n / del.length : 0) + "%";
+  }
+  c.innerHTML = h;
+}
+
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest("[data-day],[data-open],[data-timer]");
+  if (!t) return;
+  if (t.dataset.day) { dia = +t.dataset.day; abierto = null; filtro = ""; $("buscar").value = ""; try { location.hash = "dia-" + dia; } catch (e) {} pintar(); window.scrollTo(0, 0); }
+  else if (t.dataset.open) { abierto = abierto === t.dataset.open ? null : t.dataset.open; pintar(); if (quieto) animar(0); var el = $("ex-" + t.dataset.open); if (abierto && el) el.scrollIntoView({block:"nearest"}); }
+  else if (t.dataset.timer) { var e = EJ.filter(function(x){ return x.id === t.dataset.timer; })[0]; iniciar(e.rest, e.name); }
+});
+document.addEventListener("change", function(ev){
+  var id = ev.target.dataset && ev.target.dataset.chk;
+  if (!id) return;
+  if (ev.target.checked) hechos[id] = 1; else delete hechos[id];
+  guardar(); pintar();
+});
+$("buscar").addEventListener("input", function(ev){ filtro = ev.target.value.trim(); abierto = null; pintar(); });
+$("reiniciar").addEventListener("click", function(){ EJ.forEach(function(e){ if (e.day === dia) delete hechos[e.id]; }); guardar(); pintar(); });
+
+/* Cronómetro de descanso */
+var fin = 0, tick = null;
+function iniciar(seg, nombre){
+  fin = Date.now() + seg * 1000;
+  $("tnombre").textContent = nombre;
+  $("timer").hidden = false;
+  clearInterval(tick); tick = setInterval(reloj, 250); reloj();
+}
+function reloj(){
+  var s = Math.ceil((fin - Date.now()) / 1000), T = $("timer");
+  if (s <= 0) { T.classList.add("over"); $("reloj").textContent = "0:00"; $("testado").textContent = "Descanso terminado. Siguiente serie de"; clearInterval(tick); return; }
+  T.classList.remove("over"); $("testado").textContent = "Descansando después de";
+  $("reloj").textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+}
+$("tmas").addEventListener("click", function(){ fin = Math.max(fin, Date.now()) + 15000; clearInterval(tick); tick = setInterval(reloj, 250); reloj(); });
+$("tcerrar").addEventListener("click", function(){ clearInterval(tick); $("timer").hidden = true; });
+
+/* Animación del ejercicio abierto */
+var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function animar(ts){
+  if (abierto) { var el = $("anim-" + abierto); if (el) el.innerHTML = animFrame(abierto, quieto ? 1 : 0.5 - 0.5 * Math.cos(ts / 3000 * 2 * Math.PI)); }
+  if (!quieto) requestAnimationFrame(animar);
+}
+requestAnimationFrame(animar);
+
+function desdeHash(){ var m = /^#dia-([123])$/.exec(location.hash); if (m) { dia = +m[1]; filtro = ""; } pintar(); }
+window.addEventListener("hashchange", desdeHash);
+desdeHash();
+</script>
+</body>
+</html>
